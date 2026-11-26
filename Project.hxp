@@ -1,0 +1,125 @@
+package;
+
+import hxp.*;
+import lime.tools.*;
+
+class Project extends HXProject
+{
+	public function new()
+	{
+		super();
+
+		configureApp();
+		configureWindow();
+		configurePaths();
+		configureLibraries();
+		configureHaxedefines();
+	}
+
+	function configureApp()
+	{
+		meta.title = "game-jam-template";
+		meta.version = "0.0.1";
+		meta.packageName = "";
+		meta.company = "HaxeFlixel";
+
+		app.main = "Main";
+		app.file = "game-jam-template";
+		app.preloader = "flixel.system.FlxPreloader";
+
+		setDef("SWF_VERSION", "11.8");
+	}
+
+	function configureWindow()
+	{
+		window.width = 640;
+		window.height = 480;
+		window.fps = 60;
+		window.background = 0xFF000000;
+		window.hardware = true;
+		window.vsync = false;
+
+		if (isDesktop())
+		{
+			window.orientation = Orientation.LANDSCAPE;
+			window.fullscreen = false;
+			window.resizable = true;
+		}
+
+		if (isMobile())
+		{
+			window.orientation = Orientation.LANDSCAPE;
+			window.fullscreen = true;
+			window.width = 0;
+			window.height = 0;
+		}
+
+		if (isWeb())
+			window.resizable = false;
+	}
+
+	function configurePaths()
+	{
+		app.path = "export";
+		sources.push("source");
+
+		var asset = new Asset("assets", "assets");
+		asset.library = "default";
+		assets.push(asset);
+	}
+
+	function configureLibraries()
+	{
+		haxelibs.push(new Haxelib("flixel"));
+	}
+
+	function configureHaxedefines()
+	{
+		if (isMobile())
+		{
+			setHaxedef("FLX_NO_MOUSE");
+			setHaxedef("FLX_NO_KEYBOARD");
+		}
+
+		if (isDesktop())
+			setHaxedef("FLX_NO_TOUCH");
+
+		if (!isDebug())
+		{
+			setHaxedef("FLX_NO_DEBUG");
+			setHaxedef("NAPE_RELEASE_BUILD");
+		}
+	}
+     public function isDebug():Bool
+    {
+        return this.debug;
+    }
+    
+
+	public function isWeb():Bool
+	{
+		return platformType == PlatformType.WEB;
+	}
+
+	public function isMobile():Bool
+	{
+		return platformType == PlatformType.MOBILE;
+	}
+
+	public function isDesktop():Bool
+	{
+		return platformType == PlatformType.DESKTOP;
+	}
+
+	public function setDef(name:String, value:String):Void
+	{
+		defines.set(name, value);
+	}
+
+	public function setHaxedef(name:String, ?value:String):Void
+	{
+		if (value == null)
+			value = "";
+		haxedefs.set(name, value);
+	}
+}
