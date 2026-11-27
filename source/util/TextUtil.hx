@@ -1,21 +1,22 @@
 package util;
 
+import Paths;
+#if sys
+import sys.FileSystem;
+import sys.io.File;
+#end
+
 class TextUtil
 {
-	static public function getTextFromFile(key:String, ?ignoreMods:Bool = false):String
+	static public function getTextFromFile(key:String, library:String = '', ?ignoreMods:Bool = false):String
 	{
+		var fullpath = library != '' ? library + '/' + key : key;
 		#if sys
-		if (!ignoreMods && FileSystem.exists(modFolders(key)))
-			return File.getContent(modFolders(key));
+		if (!ignoreMods && FileSystem.exists(Paths.checkmods(fullpath)))
+			return File.getContent(Paths.checkmods(fullpath));
 
-		var resolvedPreload = resolveAssetPath(getPreloadPath(key));
-		if (FileSystem.exists(resolvedPreload))
-			return File.getContent(resolvedPreload);
+		if (FileSystem.exists('assets' + fullpath))
+			return File.getContent('assets' + fullpath);
 		#end
-
-		var levelPath = getLibraryPathForce(key);
-		if (FileSystem.exists(levelPath))
-			return File.getContent(levelPath);
-		return Assets.getText(getPath(key, TEXT));
 	}
 }
